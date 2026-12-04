@@ -1,10 +1,10 @@
-
+# Lowest Possible MAE without splitting models
 import tensorflow as tf
 from tensorflow import keras
 from tensorflow.keras import layers
 import pandas as pd
 import numpy as np
-from sklearn.model_selection import train_test_split
+
 
 print(tf.__version__)
 columnNames = ["ADDRESS", "COMM_CODE", "COMM_NAME", "ASSESSMENT_CLASS", "ASSESSMENT_CLASS_DESCRIPTION",
@@ -14,8 +14,6 @@ data = pd.read_csv("yyc_pv.csv")
 df = data[["ASSESSMENT_CLASS", "YEAR_OF_CONSTRUCTION", "PROPERTY_TYPE",
            "LAT", "LON", "LAND_SIZE_SF","COMM_CODE", "ASSESSED_VALUE"]].copy()
 
-# Reduce the size of the dataset to around 600 samples
-df = df.sample(frac=0.001, random_state=33)
 
 # Clean: drop rows with no target or non-positive values
 df = df.dropna(subset=["ASSESSED_VALUE", "LAT", "LON", "LAND_SIZE_SF"])
@@ -33,7 +31,9 @@ df["LOG_VALUE"] = np.log1p(df.ASSESSED_VALUE)
 
 df = pd.get_dummies(df, columns=["ASSESSMENT_CLASS", "PROPERTY_TYPE"], dtype=np.float32)
 
-train, test = train_test_split(df, test_size=0.2, random_state=34)
+# Split into train test data
+train = df.sample(frac=0.8, random_state=33)
+test = df.drop(train.index)
 
 # Convert each unique community code to an integer and store in a dictionary
 vocab = {c: i + 1 for i, c in enumerate(sorted(train["COMM_CODE"].unique()))}  # 0 = unseen

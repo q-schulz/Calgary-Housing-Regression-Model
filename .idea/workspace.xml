@@ -4,13 +4,12 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="b4855203-c906-466f-afe6-b5072ec5b30e" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/.idea/CPSC383_A3.iml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/inspectionProfiles/profiles_settings.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/modules.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/main_v3.py" afterDir="false" />
+    <list default="true" id="b4855203-c906-466f-afe6-b5072ec5b30e" name="Changes" comment="Add the csv file">
+      <change afterPath="$PROJECT_DIR$/managecsv.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/map_plot.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main_v1.py" beforeDir="false" afterPath="$PROJECT_DIR$/main_v1.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main_v3.py" beforeDir="false" afterPath="$PROJECT_DIR$/main_v3.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -27,6 +26,18 @@
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
+  <component name="GitHubPullRequestSearchHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;assignee&quot;: &quot;q-schulz&quot;
+  }
+}</component>
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/q-schulz/Calgary-Housing-Regression-Model.git&quot;,
+    &quot;accountId&quot;: &quot;9431410d-d61a-47f3-a3a7-a11a2e826d29&quot;
+  }
+}</component>
   <component name="ProjectColorInfo">{
   &quot;associatedIndex&quot;: 0
 }</component>
@@ -40,6 +51,8 @@
     "ModuleVcsDetector.initialDetectionPerformed": "true",
     "Python.main_v1.executor": "Run",
     "Python.main_v3.executor": "Run",
+    "Python.managecsv.executor": "Run",
+    "Python.map_plot.executor": "Run",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
     "RunOnceActivity.git.unshallow": "true",
@@ -68,6 +81,23 @@
       <option name="presentableId" value="Default" />
       <updated>1795555368155</updated>
     </task>
+    <task id="LOCAL-00001" summary="Completed v3 which minimizes mean absolute error">
+      <option name="closed" value="true" />
+      <created>1796162176862</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1796162176862</updated>
+    </task>
+    <task id="LOCAL-00002" summary="Add the csv file">
+      <option name="closed" value="true" />
+      <created>1796162280571</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1796162280571</updated>
+    </task>
+    <option name="localTasksCounter" value="3" />
     <servers />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
@@ -80,5 +110,10 @@
         </entry>
       </map>
     </option>
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="Completed v3 which minimizes mean absolute error" />
+    <MESSAGE value="Add the csv file" />
+    <option name="LAST_COMMIT_MESSAGE" value="Add the csv file" />
   </component>
 </project>
