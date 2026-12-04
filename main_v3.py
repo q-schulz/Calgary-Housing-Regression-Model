@@ -4,7 +4,7 @@ from tensorflow import keras
 from tensorflow.keras import layers
 import pandas as pd
 import numpy as np
-
+import matplotlib.pyplot as plt
 
 print(tf.__version__)
 columnNames = ["ADDRESS", "COMM_CODE", "COMM_NAME", "ASSESSMENT_CLASS", "ASSESSMENT_CLASS_DESCRIPTION",
@@ -32,7 +32,7 @@ df["LOG_VALUE"] = np.log1p(df.ASSESSED_VALUE)
 df = pd.get_dummies(df, columns=["ASSESSMENT_CLASS", "PROPERTY_TYPE"], dtype=np.float32)
 
 # Split into train test data
-train = df.sample(frac=0.8, random_state=33)
+train = df.sample(frac=5/6, random_state=33)
 test = df.drop(train.index)
 
 # Convert each unique community code to an integer and store in a dictionary
@@ -85,5 +85,12 @@ print("MAE ($):", np.mean(np.abs(pred - true)))
 
 # Baseline: predict the median
 print("Baseline median abs % error:", np.median(np.abs(true.mean() - true) / true))
+
+# Plot the learning curve
+plt.plot(h.history["loss"], label="train loss")
+plt.plot(h.history["val_loss"], label="val loss")
+plt.xlabel("Epoch"); plt.ylabel("MSE (log value)")
+plt.ylim(0,0.9)
+plt.legend(); plt.show()
 
 
