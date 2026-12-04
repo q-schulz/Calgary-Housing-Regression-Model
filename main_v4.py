@@ -43,11 +43,11 @@ df_RE.loc[df_RE.HAS_YEAR == 0, "YEAR_OF_CONSTRUCTION"] = median_year
 # Log-transform skewed variables
 df_NR["LOG_LAND"] = np.log1p(df_NR.LAND_SIZE_SF)
 df_NR = df_NR.drop(columns=["LAND_SIZE_SF"])
-df_NR["LOG_VALUE"] = np.log1p(df_NR.ASSESSED_VALUE)
+
 
 df_RE["LOG_LAND"] = np.log1p(df_RE.LAND_SIZE_SF)
 df_RE = df_RE.drop(columns=["LAND_SIZE_SF"])
-df_RE["LOG_VALUE"] = np.log1p(df_RE.ASSESSED_VALUE)
+
 
 # One-hot enncode assesment class and property type
 df_NR = pd.get_dummies(df_NR, columns=["ASSESSMENT_CLASS", "PROPERTY_TYPE"], dtype=np.float32)
@@ -72,15 +72,17 @@ test_NR_c  = test_NR["COMM_CODE"].map(vocab_NR).fillna(0).astype("int32").values
 train_RE_c = train_RE["COMM_CODE"].map(vocab_RE).fillna(0).astype("int32").values
 test_RE_c  = test_RE["COMM_CODE"].map(vocab_RE).fillna(0).astype("int32").values
 
-features_NR = [c for c in df_NR.columns if c not in ("ASSESSED_VALUE", "LOG_VALUE", "COMM_CODE")]
+features_NR = [c for c in df_NR.columns if c not in ("ASSESSED_VALUE", "COMM_CODE")]
 
-features_RE = [c for c in df_RE.columns if c not in ("ASSESSED_VALUE", "LOG_VALUE", "COMM_CODE")]
+features_RE = [c for c in df_RE.columns if c not in ("ASSESSED_VALUE", "COMM_CODE")]
 
+# Scale for target assessed value
+scale = 1e6
 train_x_NR, test_x_NR = train_NR[features_NR], test_NR[features_NR]
-train_y_NR, test_y_NR = train_NR["LOG_VALUE"], test_NR["LOG_VALUE"]
+train_y_NR, test_y_NR = train_NR["ASSESSED_VALUE"] / scale, test_NR["ASSESSED_VALUE"] /scale
 
 train_x_RE, test_x_RE = train_RE[features_RE], test_RE[features_RE]
-train_y_RE, test_y_RE = train_RE["LOG_VALUE"], test_RE["LOG_VALUE"]
+train_y_RE, test_y_RE = train_RE["ASSESSED_VALUE"] / scale, test_RE["ASSESSED_VALUE"] / scale
 
 # Only normalize the continuous columns; leave dummies as 0/1
 cont = ["YEAR_OF_CONSTRUCTION", "LAT", "LON", "LOG_LAND"]
@@ -132,7 +134,7 @@ model_NR.compile(optimizer=keras.optimizers.Adam(learning_rate=1e-3),
               metrics=['mse'])
 
 w_NR = train_NR["ASSESSED_VALUE"].values
-w_NR = w_NR ** 0.7                # soften: full weighting (power 1) can be unstable
+w_NR = w_NR ** 0.7
 w_NR = w_NR / w_NR.mean()             # normalize to mean 1
 
 
@@ -145,7 +147,7 @@ h_NR = model_NR.fit([train_x_NR.astype("float32"), train_NR_c], train_y_NR,
                     ])
 
 # Evaluate in dollars
-pred_NR = np.expm1(model_NR.predict([test_x_NR.astype("float32"), test_NR_c]).ravel())
+pred_NR = model_NR.predict([test_x_NR.astype("float32"), test_NR_c]).ravel() * scale
 true_NR = test_NR["ASSESSED_VALUE"].values
 ape_NR = np.abs(pred_NR - true_NR) / true_NR
 print("Median abs % error:", np.median(ape_NR))
@@ -163,7 +165,7 @@ h_RE = model_RE.fit([train_x_RE.astype("float32"),train_RE_c], train_y_RE,
               callbacks=[tf.keras.callbacks.EarlyStopping(patience=5, restore_best_weights=True)])
 
 # Evaluate in dollars
-pred_RE = np.expm1(model_RE.predict([test_x_RE.astype("float32"), test_RE_c]).ravel())
+pred_RE = model_RE.predict([test_x_RE.astype("float32"), test_RE_c]).ravel() * scale
 true_RE = test_RE["ASSESSED_VALUE"].values
 ape_RE = np.abs(pred_RE - true_RE) / true_RE
 print("Median abs % error:", np.median(ape_RE))

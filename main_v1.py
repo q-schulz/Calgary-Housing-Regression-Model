@@ -29,7 +29,7 @@ df.loc[df.HAS_YEAR == 0, "YEAR_OF_CONSTRUCTION"] = median_year
 # Log-transform skewed variables
 df["LOG_LAND"] = np.log1p(df.LAND_SIZE_SF)
 df = df.drop(columns=["LAND_SIZE_SF"])
-df["LOG_VALUE"] = np.log1p(df.ASSESSED_VALUE)
+
 
 df = pd.get_dummies(df, columns=["ASSESSMENT_CLASS", "PROPERTY_TYPE"], dtype=np.float32)
 
@@ -40,7 +40,7 @@ test = df.drop(train.index)
 
 features = [c for c in df.columns if c not in ("ASSESSED_VALUE", "LOG_VALUE")]
 train_x, test_x = train[features], test[features]
-train_y, test_y = train["LOG_VALUE"], test["LOG_VALUE"]
+train_y, test_y = train["ASSESSED_VALUE"], test["ASSESSED_VALUE"]
 
 # Only normalize the continuous columns; leave dummies as 0/1
 cont = ["YEAR_OF_CONSTRUCTION", "LAT", "LON", "LOG_LAND"]
@@ -68,7 +68,7 @@ h = model.fit([train_x.astype("float32")], train_y,
               validation_split=0.2, epochs=20, batch_size=256,
               callbacks=[tf.keras.callbacks.EarlyStopping(patience=5, restore_best_weights=True)])
 # Evaluate in dollars
-pred = np.expm1(model.predict([test_x.astype("float32")]).ravel())
+pred = model.predict([test_x.astype("float32")]).ravel()
 true = test["ASSESSED_VALUE"].values
 ape = np.abs(pred - true) / true
 print("Median abs % error:", np.median(ape))

@@ -4,10 +4,9 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="b4855203-c906-466f-afe6-b5072ec5b30e" name="Changes" comment="Add relevant files">
+    <list default="true" id="b4855203-c906-466f-afe6-b5072ec5b30e" name="Changes" comment="Changes">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/main_v1.py" beforeDir="false" afterPath="$PROJECT_DIR$/main_v1.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/main_v2.py" beforeDir="false" afterPath="$PROJECT_DIR$/main_v2.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/main_v3.py" beforeDir="false" afterPath="$PROJECT_DIR$/main_v3.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/main_v4.py" beforeDir="false" afterPath="$PROJECT_DIR$/main_v4.py" afterDir="false" />
     </list>
@@ -107,7 +106,15 @@
       <option name="project" value="LOCAL" />
       <updated>1796414034992</updated>
     </task>
-    <option name="localTasksCounter" value="4" />
+    <task id="LOCAL-00004" summary="Changes">
+      <option name="closed" value="true" />
+      <created>1796425029343</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1796425029343</updated>
+    </task>
+    <option name="localTasksCounter" value="5" />
     <servers />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
@@ -125,6 +132,7 @@
     <MESSAGE value="Completed v3 which minimizes mean absolute error" />
     <MESSAGE value="Add the csv file" />
     <MESSAGE value="Add relevant files" />
-    <option name="LAST_COMMIT_MESSAGE" value="Add relevant files" />
+    <MESSAGE value="Changes" />
+    <option name="LAST_COMMIT_MESSAGE" value="Changes" />
   </component>
 </project>
