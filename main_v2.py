@@ -6,6 +6,9 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 
+# (For testing purposes)
+tf.keras.utils.set_random_seed(0)
+
 print(tf.__version__)
 columnNames = ["ADDRESS", "COMM_CODE", "COMM_NAME", "ASSESSMENT_CLASS", "ASSESSMENT_CLASS_DESCRIPTION",
                "YEAR_OF_CONSTRUCTION", "PROPERTY_TYPE","LAT", "LON", "LAND_SIZE_SM", "LAND_SIZE_SF", "ASSESSED_VALUE"]
@@ -28,7 +31,7 @@ df.loc[df.HAS_YEAR == 0, "YEAR_OF_CONSTRUCTION"] = median_year
 # Log-transform skewed variables
 df["LOG_LAND"] = np.log1p(df.LAND_SIZE_SF)
 df = df.drop(columns=["LAND_SIZE_SF"])
-df["LOG_VALUE"] = np.log1p(df.ASSESSED_VALUE)
+
 
 df = pd.get_dummies(df, columns=["ASSESSMENT_CLASS", "PROPERTY_TYPE"], dtype=np.float32)
 
@@ -37,9 +40,10 @@ train = df.sample(frac=5/6, random_state=33)
 test = df.drop(train.index)
 
 
-features = [c for c in df.columns if c not in ("ASSESSED_VALUE", "LOG_VALUE")]
+features = [c for c in df.columns if c not in "ASSESSED_VALUE"]
 train_x, test_x = train[features], test[features]
-train_y, test_y = train["LOG_VALUE"], test["LOG_VALUE"]
+scale = 1e6
+train_y, test_y = train["ASSESSED_VALUE"] / scale, test["ASSESSED_VALUE"] / scale
 
 # Only normalize the continuous columns; leave dummies as 0/1
 cont = ["YEAR_OF_CONSTRUCTION", "LAT", "LON", "LOG_LAND"]
@@ -63,25 +67,28 @@ out = layers.Dense(1)(x)
 model = tf.keras.Model([num_in], out)
 
 model.compile(optimizer=keras.optimizers.Adam(learning_rate=1e-3),
-              loss='mse',
-              metrics=['mae'])
+              loss='mae',
+              metrics=['mse'])
 
 # No early stopping, high number of epochs and low batch_size
 h = model.fit(train_x.astype("float32"), train_y,
-              validation_split=0.2, epochs=600, batch_size=16)
+              validation_split=0.2, epochs=200, batch_size=16)
 
 # Evaluate in dollars
-pred = np.expm1(model.predict([test_x.astype("float32")]).ravel())
+pred = model.predict([test_x.astype("float32")]).ravel() * scale
 true = test["ASSESSED_VALUE"].values
 ape = np.abs(pred - true) / true
 print("Median abs % error:", np.median(ape))
 print("MAE ($):", np.mean(np.abs(pred - true)))
-
+train_mean = train["ASSESSED_VALUE"].mean()
+train_median = train["ASSESSED_VALUE"].median()
+print("Baseline MAE (predict train mean):  ", np.mean(np.abs(true - train_mean)))
+print("Baseline MAE (predict train median):", np.mean(np.abs(true - train_median)))
 # Baseline: predict the median
 print("Baseline median abs % error:", np.median(np.abs(true.mean() - true) / true))
 
 # Plot the learning curve
 plt.plot(h.history["loss"], label="train loss")
 plt.plot(h.history["val_loss"], label="val loss")
-plt.xlabel("Epoch"); plt.ylabel("MSE (log value)")
+plt.xlabel("Epoch"); plt.ylabel("MAE ($ millions)")
 plt.legend(); plt.show()

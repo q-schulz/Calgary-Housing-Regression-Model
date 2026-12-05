@@ -1,3 +1,6 @@
+# Quinn Schulz
+# 30207763
+
 # Lowest Possible MAE without splitting models
 import tensorflow as tf
 from tensorflow import keras
@@ -22,15 +25,11 @@ df = data[["ASSESSMENT_CLASS", "YEAR_OF_CONSTRUCTION", "PROPERTY_TYPE",
 df = df.dropna(subset=["ASSESSED_VALUE", "LAT", "LON", "LAND_SIZE_SF"])
 df = df[(df.ASSESSED_VALUE > 0) & (df.LAND_SIZE_SF > 0)]
 
-# Year of construction: flag missing/zero, fill with median
-df["HAS_YEAR"] = (df.YEAR_OF_CONSTRUCTION.fillna(0) > 1800).astype(int)
-median_year = df.loc[df.HAS_YEAR == 1, "YEAR_OF_CONSTRUCTION"].median()
-df.loc[df.HAS_YEAR == 0, "YEAR_OF_CONSTRUCTION"] = median_year
 
 # Log-transform skewed variables
 df["LOG_LAND"] = np.log1p(df.LAND_SIZE_SF)
 df = df.drop(columns=["LAND_SIZE_SF"])
-# df["LOG_VALUE"] = np.log1p(df.ASSESSED_VALUE)
+
 
 df = pd.get_dummies(df, columns=["ASSESSMENT_CLASS", "PROPERTY_TYPE"], dtype=np.float32)
 
@@ -45,10 +44,11 @@ vocab = {c: i + 1 for i, c in enumerate(sorted(train["COMM_CODE"].unique()))}  #
 train_c = train["COMM_CODE"].map(vocab).fillna(0).astype("int32").values
 test_c  = test["COMM_CODE"].map(vocab).fillna(0).astype("int32").values
 
-# features = [c for c in df.columns if c not in ("ASSESSED_VALUE", "LOG_VALUE", "COMM_CODE")]
+
 features = [c for c in df.columns if c not in ("ASSESSED_VALUE",  "COMM_CODE")]
 train_x, test_x = train[features], test[features]
-# train_y, test_y = train["LOG_VALUE"], test["LOG_VALUE"]
+
+# Scale the assessed value so outliers don't skew learning
 scale = 1e6
 train_y, test_y = train["ASSESSED_VALUE"] / scale, test["ASSESSED_VALUE"] / scale
 

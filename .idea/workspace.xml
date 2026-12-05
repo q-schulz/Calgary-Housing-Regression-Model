@@ -7,8 +7,10 @@
     <list default="true" id="b4855203-c906-466f-afe6-b5072ec5b30e" name="Changes" comment="Changes">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/main_v1.py" beforeDir="false" afterPath="$PROJECT_DIR$/main_v1.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main_v2.py" beforeDir="false" afterPath="$PROJECT_DIR$/main_v2.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/main_v3.py" beforeDir="false" afterPath="$PROJECT_DIR$/main_v3.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/main_v4.py" beforeDir="false" afterPath="$PROJECT_DIR$/main_v4.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/managecsv.py" beforeDir="false" afterPath="$PROJECT_DIR$/managecsv.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -114,7 +116,15 @@
       <option name="project" value="LOCAL" />
       <updated>1796425029343</updated>
     </task>
-    <option name="localTasksCounter" value="5" />
+    <task id="LOCAL-00005" summary="Changes">
+      <option name="closed" value="true" />
+      <created>1796428436560</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1796428436560</updated>
+    </task>
+    <option name="localTasksCounter" value="6" />
     <servers />
   </component>
   <component name="Vcs.Log.Tabs.Properties">

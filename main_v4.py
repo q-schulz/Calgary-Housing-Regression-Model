@@ -1,3 +1,6 @@
+# Quinn Schulz
+# 30207763
+
 # Lowest Possible MAE while splitting models on ASSESMENT_CLASS RE/NR
 import tensorflow as tf
 from tensorflow import keras
@@ -9,56 +12,36 @@ import numpy as np
 tf.keras.utils.set_random_seed(0)
 
 print(tf.__version__)
-columnNames = ["ADDRESS", "COMM_CODE", "COMM_NAME", "ASSESSMENT_CLASS", "ASSESSMENT_CLASS_DESCRIPTION",
-               "YEAR_OF_CONSTRUCTION", "PROPERTY_TYPE","LAT", "LON", "LAND_SIZE_SM", "LAND_SIZE_SF", "ASSESSED_VALUE"]
 
 data = pd.read_csv("yyc_pv.csv")
-df_NR = data[["ASSESSMENT_CLASS", "YEAR_OF_CONSTRUCTION", "PROPERTY_TYPE",
-           "LAT", "LON", "LAND_SIZE_SF","COMM_CODE", "ASSESSED_VALUE"]].copy()
-df_RE = data[["ASSESSMENT_CLASS", "YEAR_OF_CONSTRUCTION", "PROPERTY_TYPE",
+df = data[["ASSESSMENT_CLASS", "YEAR_OF_CONSTRUCTION", "PROPERTY_TYPE",
            "LAT", "LON", "LAND_SIZE_SF","COMM_CODE", "ASSESSED_VALUE"]].copy()
 
-# Filter non-residential dataset
-df_NR = df_NR[df_NR['ASSESSMENT_CLASS'] == 'NR']
-
-# Filter residential dataset
-df_RE = df_RE[df_RE['ASSESSMENT_CLASS'] == 'RE']
 
 # Clean: drop rows with no target or non-positive values
-df_NR = df_NR.dropna(subset=["ASSESSED_VALUE", "LAT", "LON", "LAND_SIZE_SF"])
-df_NR = df_NR[(df_NR.ASSESSED_VALUE > 0) & (df_NR.LAND_SIZE_SF > 0)]
+df = df.dropna(subset=["ASSESSED_VALUE", "LAT", "LON", "LAND_SIZE_SF"])
+df = df[(df.ASSESSED_VALUE > 0) & (df.LAND_SIZE_SF > 0)]
 
-df_RE = df_RE.dropna(subset=["ASSESSED_VALUE", "LAT", "LON", "LAND_SIZE_SF"])
-df_RE = df_RE[(df_RE.ASSESSED_VALUE > 0) & (df_RE.LAND_SIZE_SF > 0)]
 
-# Year of construction: flag missing/zero, fill with median
-df_NR["HAS_YEAR"] = (df_NR.YEAR_OF_CONSTRUCTION.fillna(0) > 1800).astype(int)
-median_year = df_NR.loc[df_NR.HAS_YEAR == 1, "YEAR_OF_CONSTRUCTION"].median()
-df_NR.loc[df_NR.HAS_YEAR == 0, "YEAR_OF_CONSTRUCTION"] = median_year
-
-df_RE["HAS_YEAR"] = (df_RE.YEAR_OF_CONSTRUCTION.fillna(0) > 1800).astype(int)
-median_year = df_RE.loc[df_RE.HAS_YEAR == 1, "YEAR_OF_CONSTRUCTION"].median()
-df_RE.loc[df_RE.HAS_YEAR == 0, "YEAR_OF_CONSTRUCTION"] = median_year
 
 # Log-transform skewed variables
-df_NR["LOG_LAND"] = np.log1p(df_NR.LAND_SIZE_SF)
-df_NR = df_NR.drop(columns=["LAND_SIZE_SF"])
+df["LOG_LAND"] = np.log1p(df.LAND_SIZE_SF)
+df = df.drop(columns=["LAND_SIZE_SF"])
 
-
-df_RE["LOG_LAND"] = np.log1p(df_RE.LAND_SIZE_SF)
-df_RE = df_RE.drop(columns=["LAND_SIZE_SF"])
 
 
 # One-hot enncode assesment class and property type
-df_NR = pd.get_dummies(df_NR, columns=["ASSESSMENT_CLASS", "PROPERTY_TYPE"], dtype=np.float32)
-df_RE = pd.get_dummies(df_RE, columns=["ASSESSMENT_CLASS", "PROPERTY_TYPE"], dtype=np.float32)
+df = pd.get_dummies(df, columns=["ASSESSMENT_CLASS", "PROPERTY_TYPE"], dtype=np.float32)
+
 
 # Split into train test data
-train_NR = df_NR.sample(frac=5/6, random_state=33)
-test_NR = df_NR.drop(train_NR.index)
+train = df.sample(frac=5/6, random_state=33)
+test = df.drop(train.index)
 
-train_RE = df_RE.sample(frac=5/6, random_state=33)
-test_RE = df_RE.drop(train_RE.index)
+# Partition by class (using the class columns after one-hot encoding)
+train_NR, test_NR = train[train["ASSESSMENT_CLASS_NR"] == 1], test[test["ASSESSMENT_CLASS_NR"] == 1]
+train_RE, test_RE = train[train["ASSESSMENT_CLASS_RE"] == 1], test[test["ASSESSMENT_CLASS_RE"] == 1]
+
 
 # Convert each unique community code to an integer and store in a dictionary
 vocab_NR = {c: i + 1 for i, c in enumerate(sorted(train_NR["COMM_CODE"].unique()))}  # 0 = unseen
@@ -72,9 +55,9 @@ test_NR_c  = test_NR["COMM_CODE"].map(vocab_NR).fillna(0).astype("int32").values
 train_RE_c = train_RE["COMM_CODE"].map(vocab_RE).fillna(0).astype("int32").values
 test_RE_c  = test_RE["COMM_CODE"].map(vocab_RE).fillna(0).astype("int32").values
 
-features_NR = [c for c in df_NR.columns if c not in ("ASSESSED_VALUE", "COMM_CODE")]
+features_NR = [c for c in df.columns if c not in ("ASSESSED_VALUE", "COMM_CODE")]
 
-features_RE = [c for c in df_RE.columns if c not in ("ASSESSED_VALUE", "COMM_CODE")]
+features_RE = [c for c in df.columns if c not in ("ASSESSED_VALUE", "COMM_CODE")]
 
 # Scale for target assessed value
 scale = 1e6
@@ -114,13 +97,11 @@ emb_RE = layers.Flatten()(emb_RE)
 
 # Concatenate the numeric features with community code vector
 x_NR = layers.Concatenate()([num_in_NR, emb_NR])
-x_NR = layers.Dense(256, activation="relu")(x_NR)
 x_NR = layers.Dense(128, activation="relu")(x_NR)
 x_NR = layers.Dense(64, activation="relu")(x_NR)
 out_NR = layers.Dense(1)(x_NR)
 
 x_RE = layers.Concatenate()([num_in_RE, emb_RE])
-x_RE = layers.Dense(256, activation="relu")(x_RE)
 x_RE = layers.Dense(128, activation="relu")(x_RE)
 x_RE = layers.Dense(64, activation="relu")(x_RE)
 out_RE = layers.Dense(1)(x_RE)
@@ -129,22 +110,18 @@ model_NR = tf.keras.Model([num_in_NR, comm_in_NR], out_NR)
 
 model_RE = tf.keras.Model([num_in_RE, comm_in_RE], out_RE)
 
-model_NR.compile(optimizer=keras.optimizers.Adam(learning_rate=1e-3),
-              loss='mae',
-              metrics=['mse'])
+for m in (model_NR, model_RE):
+    m.compile(optimizer=keras.optimizers.Adam(learning_rate=1e-3, clipnorm=1.0),
+              loss="mae", metrics=["mse"])
 
-w_NR = train_NR["ASSESSED_VALUE"].values
-w_NR = w_NR ** 0.7
-w_NR = w_NR / w_NR.mean()             # normalize to mean 1
-
+early_stop = tf.keras.callbacks.EarlyStopping(patience=5, restore_best_weights=True)
 
 h_NR = model_NR.fit([train_x_NR.astype("float32"), train_NR_c], train_y_NR,
-                    sample_weight=w_NR,
-                    validation_split=0.2, epochs=100, batch_size=256,
-                    callbacks=[
-                        tf.keras.callbacks.ReduceLROnPlateau(factor=0.5, patience=5, min_lr=1e-5),
-                        tf.keras.callbacks.EarlyStopping(patience=15, restore_best_weights=True),
-                    ])
+                    validation_split=0.2, epochs=40, batch_size=256, callbacks=[early_stop])
+h_RE = model_RE.fit([train_x_RE.astype("float32"), train_RE_c], train_y_RE,
+                    validation_split=0.2, epochs=40, batch_size=256, callbacks=[early_stop])
+
+
 
 # Evaluate in dollars
 pred_NR = model_NR.predict([test_x_NR.astype("float32"), test_NR_c]).ravel() * scale
@@ -156,13 +133,7 @@ print("MAE ($):", np.mean(np.abs(pred_NR - true_NR)))
 # Baseline: predict the median
 print("Baseline median abs % error Non-Residential:", np.median(np.abs(true_NR.mean() - true_NR) / true_NR))
 
-model_RE.compile(optimizer=keras.optimizers.Adam(learning_rate=1e-3),
-              loss='mse',
-              metrics=['mae'])
 
-h_RE = model_RE.fit([train_x_RE.astype("float32"),train_RE_c], train_y_RE,
-              validation_split=0.2, epochs=30, batch_size=256,
-              callbacks=[tf.keras.callbacks.EarlyStopping(patience=5, restore_best_weights=True)])
 
 # Evaluate in dollars
 pred_RE = model_RE.predict([test_x_RE.astype("float32"), test_RE_c]).ravel() * scale
@@ -183,12 +154,10 @@ n_RE, n_NR = len(abs_err_RE), len(abs_err_NR)
 # Weighted average of the two MAEs (weights = number of test rows)
 total_mae = (abs_err_RE.mean() * n_RE + abs_err_NR.mean() * n_NR) / (n_RE + n_NR)
 
-# Same result, computed by pooling all errors
-total_mae_pooled = np.concatenate([abs_err_RE, abs_err_NR]).mean()
 
 print(f"Residential: n={n_RE}, MAE=${abs_err_RE.mean():,.0f}")
 print(f"Non-residential: n={n_NR}, MAE=${abs_err_NR.mean():,.0f}")
-print(f"COMBINED MAE ($): {total_mae:,.0f}  (pooled check: {total_mae_pooled:,.0f})")
+print(f"COMBINED MAE ($): {total_mae:,.0f}")
 
 # Combined median absolute % error across both groups
 ape_all = np.concatenate([ape_RE, ape_NR])
