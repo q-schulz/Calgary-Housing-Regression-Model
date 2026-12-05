@@ -1,5 +1,5 @@
 Feature Encoding and Preprocessing
-*Note that all results screenshots and metrics are taken setting tf.keras.utils.set_random_seed(0) and train = df.sample(frac=5/6, random_state=33)
+
 
 
 Target variable
